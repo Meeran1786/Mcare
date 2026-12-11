@@ -21,8 +21,6 @@ class SiteContentController extends Controller
     public function servicesPage()
     {
         $completedOrders = Order::whereIn('status', ['completed', 'delivered'])->count();
-        $partners = User::where('role', 'vendor')->count();
-        $members = User::where('role', 'user')->count();
         $services = Service::where('is_active', true)->orderBy('created_at')->get();
         $activeServices = $services->count();
 
@@ -47,8 +45,8 @@ class SiteContentController extends Controller
                     })->values()
                     : $this->serviceCards(),
                 'stats' => [
-                    ['label' => 'Members supported', 'value' => $members, 'suffix' => '+'],
-                    ['label' => 'Trusted partners', 'value' => $partners, 'suffix' => '+'],
+                    ['label' => 'Indian languages', 'value' => count(config('seo.app_languages')), 'suffix' => ''],
+                    ['label' => 'Medicine reminders set', 'value' => \App\Models\Reminder::count(), 'suffix' => '+'],
                     ['label' => 'Orders completed', 'value' => $completedOrders, 'suffix' => '+'],
                     ['label' => 'Active services', 'value' => $activeServices, 'suffix' => '+'],
                 ],
@@ -72,7 +70,7 @@ class SiteContentController extends Controller
     {
         return [
             'footer' => [
-                'about' => 'MCARE is a digital healthcare platform that makes medical services simple and accessible. We help users manage their health with easy doctor consultations, medicine delivery, and reliable care all in one place.',
+                'about' => 'Mcare+ helps families look after medicines for elderly parents: dose reminders and alarms in 12 Indian languages, refill alerts before tablets run out, and doorstep delivery from verified local pharmacies. Pharmacies join through the Mcare Partner app.',
                 'menu' => [
                     ['label' => 'Home', 'url' => '/'],
                     ['label' => 'About Us', 'url' => '/about'],
@@ -82,11 +80,12 @@ class SiteContentController extends Controller
                     ['label' => 'Terms & Conditions', 'url' => '/pages/terms-conditions'],
                 ],
                 'contact' => [
-                    'address' => '16-2-664/1, Yonus Plaza, 2nd Floor, Government Printing Press Rd, Malakpet, Hyderabad, Telangana 500024',
-                    'phone' => '9391035778',
-                    'email' => 'Support.Mcare@maqsusi.care info.Mcare@maqsusi.care',
+                    'address' => config('seo.address.full'),
+                    'phone' => config('seo.phone'),
+                    // No mailbox yet: the email slot shows WhatsApp until one exists.
+                    'email' => config('seo.email') ?: 'WhatsApp: ' . config('seo.phone'),
                 ],
-                'copyright' => 'MCare+. All rights reserved.',
+                'copyright' => 'Mcare+. All rights reserved.',
             ],
             'social_links' => $this->socialLinks(),
             'app_links' => $this->appLinks(),
@@ -118,7 +117,7 @@ class SiteContentController extends Controller
         return [
             'play_store' => [
                 'label' => 'Android app on Google Play',
-                'url' => 'https://play.google.com/store',
+                'url' => config('seo.apps.patient.play_url'),
             ],
             'app_store' => [
                 'label' => 'Download on the App Store',
@@ -133,7 +132,7 @@ class SiteContentController extends Controller
             [
                 'icon' => 'bell',
                 'title' => 'Smart Medication Reminders',
-                'description' => 'Get personalised alerts for every dose morning, afternoon, and night. Stay consistent with timely app and WhatsApp notifications designed to match your daily routine. Never miss a tablet and keep your treatment on track with ease.',
+                'description' => 'Get personalised alerts for every dose morning, afternoon, and night. Stay consistent with timely app notifications and loud alarms designed to match your daily routine. Never miss a tablet and keep your treatment on track with ease.',
             ],
             [
                 'icon' => 'refill',

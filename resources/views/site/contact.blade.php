@@ -5,11 +5,13 @@
 <div class="doc">
     <h1>Contact us</h1>
     <p>We are happy to help with orders, plans, payments and refunds. We reply within one working day.</p>
-    <h2>Email</h2>
-    <p><a href="mailto:{{ $biz['email'] }}">{{ $biz['email'] }}</a></p>
+    @if($biz['email'])
+        <h2>Email</h2>
+        <p><a href="mailto:{{ $biz['email'] }}">{{ $biz['email'] }}</a></p>
+    @endif
     @if($biz['phone'])
         <h2>Phone and WhatsApp</h2>
-        <p>{{ $biz['phone'] }} (Monday to Saturday, 10 am to 7 pm)</p>
+        <p><a href="{{ $biz['whatsapp_url'] }}">{{ $biz['phone'] }}</a> (Monday to Saturday, 10 am to 7 pm)</p>
     @endif
     @if($biz['address'])
         <h2>Address</h2>

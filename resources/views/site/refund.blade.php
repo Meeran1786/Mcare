@@ -24,6 +24,6 @@
     </ul>
 
     <h2>How to ask for a refund</h2>
-    <p>Email <a href="mailto:{{ $biz['email'] }}">{{ $biz['email'] }}</a>@if($biz['phone']) or call {{ $biz['phone'] }}@endif with your registered phone number and the payment or order details.</p>
+    <p>@if($biz['email'])Email <a href="mailto:{{ $biz['email'] }}">{{ $biz['email'] }}</a> or message @else Message @endif us on <a href="{{ $biz['whatsapp_url'] }}">WhatsApp {{ $biz['phone'] }}</a> with your registered phone number and the payment or order details.</p>
 </div>
 @endsection

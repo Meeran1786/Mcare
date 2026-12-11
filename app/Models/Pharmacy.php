@@ -42,12 +42,52 @@ class Pharmacy extends Model
 
         'is_verified',
         'is_delivery_available',
+
+        'show_on_website',
+        'delivery_radius_km',
+        'service_pincodes',
     ];
 
     protected $casts = [
         'is_verified' => 'boolean',
         'is_delivery_available' => 'boolean',
+        'show_on_website' => 'boolean',
+        'service_pincodes' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Pharmacy $pharmacy) {
+            if (empty($pharmacy->slug)) {
+                $pharmacy->slug = static::makeSlug($pharmacy);
+            }
+        });
+    }
+
+    /** URL name for the website page: shop name + area, made unique. */
+    public static function makeSlug(Pharmacy $pharmacy): string
+    {
+        $base = \Illuminate\Support\Str::slug(trim($pharmacy->pharmacy_name.' '.$pharmacy->area)) ?: 'pharmacy';
+        $base = substr($base, 0, 100);
+        $slug = $base;
+        for ($n = 2; static::where('slug', $slug)->when($pharmacy->exists, fn ($q) => $q->whereKeyNot($pharmacy->getKey()))->exists(); $n++) {
+            $slug = $base.'-'.$n;
+        }
+
+        return $slug;
+    }
+
+    /** Verified pharmacies that may appear on public pages (without naming them). */
+    public function scopeServing($query)
+    {
+        return $query->where('is_verified', true)->where('is_delivery_available', true);
+    }
+
+    /** Pharmacies that opted in to their own public page. */
+    public function scopeListedOnWebsite($query)
+    {
+        return $query->where('is_verified', true)->where('show_on_website', true);
+    }
 
     /** Licence and GST documents are private: signed, expiring link or null. */
     public function documentUrl(string $attribute): ?string

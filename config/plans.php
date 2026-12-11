@@ -56,10 +56,12 @@ return [
 
     // Shown on the website footer and policy pages. Razorpay checks these.
     'business' => [
-        'name' => env('BUSINESS_NAME', 'Mcare'),
-        'legal_name' => env('BUSINESS_LEGAL_NAME', env('BUSINESS_NAME', 'Mcare')),
-        'email' => env('BUSINESS_EMAIL', 'support@maqsusi.care'),
-        'phone' => env('BUSINESS_PHONE'),
-        'address' => env('BUSINESS_ADDRESS'),
+        'name' => env('BUSINESS_NAME', 'Mcare+'),
+        'legal_name' => env('BUSINESS_LEGAL_NAME', env('BUSINESS_NAME', 'Mcare+')),
+        // No mailbox exists yet: pages show WhatsApp instead until this is set.
+        'email' => env('BUSINESS_EMAIL'),
+        'phone' => env('BUSINESS_PHONE', '+91 93910 35778'),
+        'whatsapp_url' => env('BUSINESS_WHATSAPP_URL', 'https://wa.me/919391035778'),
+        'address' => env('BUSINESS_ADDRESS', "16-2-664/1, Yonus Plaza, 2nd Floor, Government Printing Press Rd, above Khurana's, Judges Colony, Malakpet, Hyderabad, Telangana 500024"),
     ],
 ];
