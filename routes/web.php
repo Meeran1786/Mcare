@@ -305,7 +305,24 @@ Route::view('/refund-policy', 'site.refund')->name('refund-policy');
 Route::view('/shipping-policy', 'site.shipping')->name('shipping-policy');
 Route::view('/contact-us', 'site.contact')->name('contact-us');
 
-// React Landing Page (Fallback Route)
-    Route::get('/{any}', function () {
-        return file_get_contents(public_path('index.html'));
-    })->where('any', '^(?!admin|api).*$');
+/*
+|--------------------------------------------------------------------------
+| SEO and AI-search pages (Blade, same layout as /plans)
+|--------------------------------------------------------------------------
+*/
+
+use App\Http\Controllers\Web\SeoController;
+
+Route::get('/llms.txt', [SeoController::class, 'llms']);
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap']);
+Route::get('/for-pharmacies', [SeoController::class, 'forPharmacies']);
+Route::get('/medicine-delivery', [SeoController::class, 'cities']);
+Route::get('/medicine-delivery/{city}', [SeoController::class, 'city'])->where('city', '[a-z0-9-]+');
+Route::get('/medicine-delivery/{city}/{area}', [SeoController::class, 'area'])->where(['city' => '[a-z0-9-]+', 'area' => '[a-z0-9-]+']);
+Route::get('/pharmacies/{city}/{slug}', [SeoController::class, 'pharmacy'])->where(['city' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+']);
+Route::get('/tools/medication-schedule', [SeoController::class, 'medicationSchedule']);
+Route::get('/tools/refill-calculator', [SeoController::class, 'refillCalculator']);
+
+// React Landing Page (Fallback Route). Serves the same index.html as before,
+// with the page's own title, canonical and JSON-LD in the head.
+Route::get('/{any}', [SeoController::class, 'spa'])->where('any', '^(?!admin|api).*$');

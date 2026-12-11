@@ -5,7 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title') · {{ $biz['name'] }}</title>
+    @hasSection('meta')
+        @yield('meta')
+    @else
+        <title>@yield('title') · {{ $biz['name'] }}</title>
+    @endif
     <link rel="icon" href="/favicon.ico">
     <style>
         :root { --brand:#1565c0; --brand-dark:#0d47a1; --green:#2e7d6b; --ink:#1f2933; --muted:#5f6b7a; --line:#e3e8ef; --bg:#f5f9ff; }
@@ -54,8 +58,8 @@
         <div>
             © {{ date('Y') }} {{ $biz['legal_name'] }}
             @if($biz['address']) · {{ $biz['address'] }} @endif
-            · <a href="mailto:{{ $biz['email'] }}">{{ $biz['email'] }}</a>
-            @if($biz['phone']) · {{ $biz['phone'] }} @endif
+            @if($biz['email']) · <a href="mailto:{{ $biz['email'] }}">{{ $biz['email'] }}</a> @endif
+            · <a href="{{ $biz['whatsapp_url'] }}">WhatsApp {{ $biz['phone'] }}</a>
         </div>
     </div>
 </footer>

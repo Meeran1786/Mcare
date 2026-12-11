@@ -17,6 +17,9 @@ class InsightController extends Controller
             'vendors' => User::where('role','vendor')->count(),
             'completed_orders' => Order::where('status','completed')->count(),
             'total_orders' => Order::count(),
+            // Shown on the website home page counters.
+            'languages' => count(config('seo.app_languages')),
+            'reminders_set' => \App\Models\Reminder::count(),
         ]);
     }
 }

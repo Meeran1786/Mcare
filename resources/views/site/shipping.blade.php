@@ -19,6 +19,6 @@
     <p>Mcare Family and Mcare Pharmacy Premium are online services. Nothing is shipped: the plan starts in your account as soon as the payment succeeds.</p>
 
     <h2>Questions</h2>
-    <p>Write to <a href="mailto:{{ $biz['email'] }}">{{ $biz['email'] }}</a>@if($biz['phone']) or call {{ $biz['phone'] }}@endif.</p>
+    <p>@if($biz['email'])Write to <a href="mailto:{{ $biz['email'] }}">{{ $biz['email'] }}</a> or message @else Message @endif us on <a href="{{ $biz['whatsapp_url'] }}">WhatsApp {{ $biz['phone'] }}</a>.</p>
 </div>
 @endsection
