@@ -88,6 +88,13 @@
         {
           "locationWhenInUsePermission": "Mcare+ uses your location to find pharmacies that deliver to you."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Mcare+ uses the microphone for voice commands and to record your own reminder message.",
+          "enableBackgroundPlayback": false
+        }
       ]
     ],
     "extra": {

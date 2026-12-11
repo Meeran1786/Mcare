@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Notifications from 'expo-notifications';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
@@ -10,6 +11,7 @@ import { api } from '@/api/mcare';
 import { BigButton, T } from '@/components/ui';
 import { formatTime } from '@/i18n';
 import { snoozeDose, SNOOZE_MINUTES } from '@/reminders/alarms';
+import { voiceNoteFor } from '@/reminders/voiceNote';
 import { useSession } from '@/state/session';
 import { colors, space } from '@/theme';
 
@@ -35,26 +37,49 @@ export default function AlarmScreen() {
   const medicine = p.medicine || t('yourMedicine');
   const body = t('medicineTimeBody', { medicine });
 
+  const player = useRef<AudioPlayer | null>(null);
+
   useEffect(() => {
-    // Opening the page stops the ringing; the voice takes over.
+    // Opening the page stops the ringing; the voice takes over: the patient's
+    // own recording when this reminder has one, otherwise the phone's voice.
     if (p.notificationId) Notifications.dismissNotificationAsync(p.notificationId).catch(() => undefined);
     let count = 0;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let cancelled = false;
     const speak = () => {
       if (done.current || count >= SPEAK_TIMES) return;
       count += 1;
-      Speech.speak(`${t('medicineTime')}. ${body}`, { language: lang.speech, rate: 0.85 });
+      if (player.current) {
+        player.current.seekTo(0).catch(() => undefined);
+        player.current.play();
+      } else {
+        Speech.speak(`${t('medicineTime')}. ${body}`, { language: lang.speech, rate: 0.85 });
+      }
     };
-    speak();
-    const timer = setInterval(speak, 10000);
+    voiceNoteFor(Number(p.reminderId))
+      .catch(() => null)
+      .then(async (uri) => {
+        if (cancelled) return;
+        if (uri) {
+          await setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
+          player.current = createAudioPlayer(uri);
+        }
+        speak();
+        timer = setInterval(speak, 10000);
+      });
     return () => {
-      clearInterval(timer);
+      cancelled = true;
+      if (timer) clearInterval(timer);
       Speech.stop();
+      player.current?.remove();
+      player.current = null;
     };
-  }, [body, lang.speech, p.notificationId, t]);
+  }, [body, lang.speech, p.notificationId, p.reminderId, t]);
 
   async function act(kind: 'taken' | 'skipped' | 'snooze') {
     done.current = true;
     Speech.stop();
+    player.current?.pause();
     setBusy(kind);
     try {
       if (kind === 'snooze') {
