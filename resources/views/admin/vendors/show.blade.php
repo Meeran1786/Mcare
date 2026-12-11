@@ -242,7 +242,8 @@
 
                     <hr>
 
-                    @if($pharmacy->license_file && $pharmacy->gst_file && $pharmacy->owner_id_file)
+                    {{-- The new partner app sends the licence (required) and GST (optional) only; it has no owner ID step. --}}
+                    @if($pharmacy->license_file)
 
                         <form action="/admin/pharmacies/{{ $pharmacy->id }}/approve"
                               method="POST" style="display:inline">
@@ -254,7 +255,7 @@
 
                     @else
                         <div class="alert alert-danger mt-2">
-                            ⚠ Cannot approve. Missing documents.
+                            ⚠ Cannot approve. The drug licence is not uploaded yet.
                         </div>
                     @endif
 
