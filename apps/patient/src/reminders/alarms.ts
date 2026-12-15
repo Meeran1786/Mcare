@@ -111,23 +111,27 @@ export function alarmPlan(reminders: Reminder[]): { reminder: Reminder; day: Day
   return plan.slice(0, MAX_ALARMS);
 }
 
+/** Days left on which a refill warning rings: early enough to order, then closer reminders. */
+export const REFILL_WARN_DAYS = [5, 3, 1, 0];
+
 /**
- * Refill warnings for the days a medicine is running low (3 days left or
- * fewer), so they come even when the app stays closed. days_left is counted
+ * Refill warnings for the days a medicine is running low (5, 3, 1 and 0 days
+ * left), so they come even when the app stays closed. days_left is counted
  * from today, so each later day has one day less.
  */
-export function refillPlan(
-  reminders: Reminder[],
-  now = new Date(),
-  lowDays = 3,
-): { reminder: Reminder; at: Date; daysLeft: number }[] {
+export function refillPlan(reminders: Reminder[], now = new Date()): { reminder: Reminder; at: Date; daysLeft: number }[] {
   const plan: { reminder: Reminder; at: Date; daysLeft: number }[] = [];
+  const lowDays = Math.max(...REFILL_WARN_DAYS);
   for (const r of reminders) {
     if (!r.is_active || r.days_left == null) continue;
     const left = Math.max(0, Math.floor(r.days_left));
+    let first = true;
     for (let k = Math.max(0, left - lowDays); k <= left; k++) {
       const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k, REFILL_HOUR, 0, 0);
-      if (at > now) plan.push({ reminder: r, at, daysLeft: left - k });
+      if (at <= now) continue;
+      // Already low when counted: warn at the next 10 am, then on the usual days.
+      if (first || REFILL_WARN_DAYS.includes(left - k)) plan.push({ reminder: r, at, daysLeft: left - k });
+      first = false;
     }
   }
   return plan.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAX_REFILL_ALERTS);
@@ -187,7 +191,7 @@ async function doSync(reminders: Reminder[], lang: Language) {
         body: daysLeft > 0 ? translate(lang, 'runsOutSoon', { medicine, days: daysLeft }) : translate(lang, 'runOut', { medicine }),
         sound: true,
         priority: AndroidNotificationPriority.HIGH,
-        // REFILL_DUE opens the orders page, like the server's refill push.
+        // REFILL_DUE opens My prescriptions for a one-tap repeat order, like the server's refill push.
         data: { kind: REFILL_KIND, type: 'REFILL_DUE', reminderId: r.id },
       },
       trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: REMINDER_CHANNEL },

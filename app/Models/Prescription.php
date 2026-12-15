@@ -13,9 +13,13 @@ class Prescription extends Model
         'notes',
         'status',
         'address_id',
+        'title',
+        'valid_until',
+        'reorder_of',
     ];
 
     protected $casts = [
+        'valid_until' => 'date:Y-m-d',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
     ];

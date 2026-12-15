@@ -21,7 +21,7 @@ class CheckMissedDoses extends Command
     protected $signature = 'doses:check-missed {--grace=30 : Minutes after the dose time before it counts as missed}';
     protected $description = 'Record missed doses and alert family members';
 
-    public function handle(FirebaseService $firebase)
+    public function handle(FirebaseService $firebase, \App\Services\CaregiverMessenger $messenger)
     {
         $grace = max(5, (int) $this->option('grace'));
 
@@ -76,6 +76,8 @@ class CheckMissedDoses extends Command
                     'reference_id' => $reminder->user_id,
                     'is_read' => false,
                 ]);
+
+                $messenger->missedDose($caregiver, $patientName, $medicine, $at->format('h:i A'), $body);
 
                 if ($caregiver->fcm_token) {
                     try {

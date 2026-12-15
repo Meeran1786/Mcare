@@ -26,7 +26,14 @@ class Reminder extends Model
         'pills_per_dose',
         'pills_counted_at',
         'refill_alerted_at',
+        'pill_photo',
+        'pill_color',
+        'pill_shape',
     ];
+
+    /** Tablet colours and shapes the app offers as tags (spoken on the alarm). */
+    public const PILL_COLORS = ['white', 'yellow', 'orange', 'pink', 'red', 'blue', 'green', 'brown'];
+    public const PILL_SHAPES = ['round', 'oval', 'capsule', 'other'];
 
     /* =========================================
     | CASTS
@@ -89,7 +96,8 @@ class Reminder extends Model
 
     /**
      * Tablets left now: the count the patient entered, minus one dose for every
-     * scheduled reminder time since then. Null when no count was entered.
+     * scheduled reminder time since then that was not skipped or missed.
+     * Null when no count was entered.
      */
     public function pillsRemaining(?\Carbon\Carbon $now = null): ?float
     {
@@ -103,6 +111,16 @@ class Reminder extends Model
         $days = $this->days ?? [];
         $doses = 0;
 
+        // Doses marked skipped or missed were not taken, so they leave the
+        // count alone. Taken and not-yet-answered doses use up tablets.
+        $notTaken = $this->exists
+            ? DoseLog::where('reminder_id', $this->id)
+                ->whereIn('status', ['skipped', 'missed'])
+                ->where('scheduled_for', '>=', $from->format('Y-m-d H:i'))
+                ->pluck('scheduled_for')
+                ->flip()
+            : collect();
+
         // Walk day by day (at most a year) and count dose times in (from, now].
         $day = $from->copy()->startOfDay();
         for ($i = 0; $i < 400 && $day->lessThanOrEqualTo($now); $i++, $day->addDay()) {
@@ -110,7 +128,7 @@ class Reminder extends Model
                 continue;
             }
             $at = $day->copy()->setTimeFromTimeString($this->time);
-            if ($at->greaterThan($from) && $at->lessThanOrEqualTo($now)) {
+            if ($at->greaterThan($from) && $at->lessThanOrEqualTo($now) && !$notTaken->has($at->format('Y-m-d H:i'))) {
                 $doses++;
             }
         }
