@@ -149,6 +149,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/reminders/{id}/toggle', [ReminderController::class, 'toggle']);
     Route::delete('/reminders/{id}', [ReminderController::class, 'destroy']);
     Route::get('/reminders/{id}', [ReminderController::class, 'show']);
+    Route::post('/reminders/{id}/pill-photo', [ReminderController::class, 'storePillPhoto']);
+    Route::delete('/reminders/{id}/pill-photo', [ReminderController::class, 'destroyPillPhoto']);
+    Route::get('/user/prescription-vault', [\App\Http\Controllers\Api\PrescriptionVaultController::class, 'index']);
+    Route::put('/user/prescription-vault/{id}', [\App\Http\Controllers\Api\PrescriptionVaultController::class, 'update']);
+    Route::get('/user/adherence-report', [\App\Http\Controllers\Api\AdherenceReportController::class, 'show']);
 
     // Price before preparing
     Route::post('/vendor/orders/{id}/quote', [QuoteController::class, 'send']);
