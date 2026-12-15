@@ -6,6 +6,7 @@ import { BigButton, Card, Loading, Screen, T } from '@/components/ui';
 import { useLoad } from '@/hooks';
 import { formatDays, formatTime } from '@/i18n';
 import { runningLow } from '@/reminders/doses';
+import { deleteVoiceNote } from '@/reminders/voiceNote';
 import { useSession } from '@/state/session';
 import { colors, space } from '@/theme';
 
@@ -16,7 +17,7 @@ export default function RemindersScreen() {
   function remove(id: number) {
     Alert.alert(t('deleteReminderQ'), '', [
       { text: t('cancel'), style: 'cancel' },
-      { text: t('delete'), style: 'destructive', onPress: () => api.deleteReminder(id).then(reload) },
+      { text: t('delete'), style: 'destructive', onPress: () => api.deleteReminder(id).then(() => deleteVoiceNote(id)).then(reload) },
     ]);
   }
 

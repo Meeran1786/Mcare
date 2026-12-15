@@ -5,7 +5,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/mcare';
 import { BigButton, ErrorText, Field, Screen, T } from '@/components/ui';
+import { VoiceNoteField, type VoiceNoteChange } from '@/components/voice-note';
 import { formatTime } from '@/i18n';
+import { deleteVoiceNote, saveVoiceNote } from '@/reminders/voiceNote';
 import { useSession } from '@/state/session';
 import { colors, space, TOUCH } from '@/theme';
 import { ALL_DAYS, type Day } from '@/voice/types';
@@ -41,6 +43,7 @@ export default function ReminderForm() {
   const [perDose, setPerDose] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [voiceNote, setVoiceNote] = useState<VoiceNoteChange>({ kind: 'keep' });
 
   useEffect(() => {
     if (isNew) return;
@@ -67,8 +70,11 @@ export default function ReminderForm() {
       ...(pillsTouched ? { pills_left: pills.trim() ? Number(pills) : null } : {}),
     };
     try {
-      if (isNew) await api.createReminder(body);
-      else await api.updateReminder(Number(id), body);
+      const saved = isNew ? await api.createReminder(body) : await api.updateReminder(Number(id), body);
+      const reminderId = saved?.id ?? Number(id);
+      // The recording stays on this phone; a failure here must not lose the saved reminder.
+      if (voiceNote.kind === 'new') await saveVoiceNote(reminderId, voiceNote.uri).catch(() => undefined);
+      if (voiceNote.kind === 'delete') await deleteVoiceNote(reminderId);
       router.back();
     } catch {
       setError(t('somethingWrong'));
@@ -122,6 +128,8 @@ export default function ReminderForm() {
           <Chip key={n} label={n === 0.5 ? '½' : String(n)} on={perDose === n} onPress={() => setPerDose(n)} />
         ))}
       </View>
+
+      <VoiceNoteField reminderId={isNew ? undefined : Number(id)} onChange={setVoiceNote} />
 
       <ErrorText>{error}</ErrorText>
       <BigButton label={t('save')} icon="check-bold" onPress={save} loading={busy} disabled={!days.length} />
