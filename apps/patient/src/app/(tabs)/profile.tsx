@@ -19,6 +19,8 @@ export default function ProfileScreen() {
       </Card>
       <BigButton label={`${t('language')}: ${lang.name}`} icon="translate" kind="secondary" onPress={() => router.push('/change-language')} />
       <BigButton label={t('family')} icon="account-heart" kind="secondary" onPress={() => router.push('/family')} />
+      <BigButton label={t('myPrescriptions')} icon="file-document-multiple" kind="secondary" onPress={() => router.push('/prescriptions')} />
+      <BigButton label={t('medicineReport')} icon="chart-box" kind="secondary" onPress={() => router.push('/report')} />
       <BigButton label={t('addresses')} icon="map-marker" kind="secondary" onPress={() => router.push('/addresses')} />
       <BigButton label={t('notifications')} icon="bell" kind="secondary" onPress={() => router.push('/notifications')} />
       <BigButton label={t('help')} icon="help-circle" kind="secondary" onPress={() => router.push('/help')} />

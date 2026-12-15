@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/mcare';
 import { BigButton, ErrorText, Field, Screen, T } from '@/components/ui';
+import { PillTagField, type PillTagValue } from '@/components/pill-tag';
 import { VoiceNoteField, type VoiceNoteChange } from '@/components/voice-note';
 import { formatTime } from '@/i18n';
 import { deleteVoiceNote, saveVoiceNote } from '@/reminders/voiceNote';
@@ -44,6 +45,7 @@ export default function ReminderForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [voiceNote, setVoiceNote] = useState<VoiceNoteChange>({ kind: 'keep' });
+  const [pill, setPill] = useState<PillTagValue>({ color: null, shape: null, photoUri: null, photoChanged: false });
 
   useEffect(() => {
     if (isNew) return;
@@ -55,6 +57,7 @@ export default function ReminderForm() {
       setDays(r.days);
       setPills(r.pills_left == null ? '' : String(r.pills_left));
       setPerDose(r.pills_per_dose ?? 1);
+      setPill({ color: r.pill_color ?? null, shape: r.pill_shape ?? null, photoUri: r.pill_photo_url ?? null, photoChanged: false });
     });
   }, [id, isNew, version]);
 
@@ -67,6 +70,8 @@ export default function ReminderForm() {
       medicine_name: medicine.trim() || undefined,
       timezone: getCalendars()[0]?.timeZone ?? 'Asia/Kolkata',
       pills_per_dose: perDose,
+      pill_color: pill.color,
+      pill_shape: pill.shape,
       ...(pillsTouched ? { pills_left: pills.trim() ? Number(pills) : null } : {}),
     };
     try {
@@ -75,6 +80,10 @@ export default function ReminderForm() {
       // The recording stays on this phone; a failure here must not lose the saved reminder.
       if (voiceNote.kind === 'new') await saveVoiceNote(reminderId, voiceNote.uri).catch(() => undefined);
       if (voiceNote.kind === 'delete') await deleteVoiceNote(reminderId);
+      // The photo is extra: a failed upload keeps the saved reminder.
+      if (pill.photoChanged) {
+        await (pill.photoUri ? api.uploadPillPhoto(reminderId, pill.photoUri) : api.deletePillPhoto(reminderId)).catch(() => undefined);
+      }
       router.back();
     } catch {
       setError(t('somethingWrong'));
@@ -128,6 +137,8 @@ export default function ReminderForm() {
           <Chip key={n} label={n === 0.5 ? '½' : String(n)} on={perDose === n} onPress={() => setPerDose(n)} />
         ))}
       </View>
+
+      <PillTagField value={pill} onChange={setPill} />
 
       <VoiceNoteField reminderId={isNew ? undefined : Number(id)} onChange={setVoiceNote} />
 
