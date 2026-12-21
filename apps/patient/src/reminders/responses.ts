@@ -27,7 +27,11 @@ async function handle(response: Notifications.NotificationResponse) {
     router.push(`/family/${data.patient_id}`);
     return;
   }
-  if (data.type === 'QUOTE_SENT' || data.type === 'REFILL_DUE') {
+  if (data.type === 'REFILL_DUE') {
+    router.navigate('/prescriptions');
+    return;
+  }
+  if (data.type === 'QUOTE_SENT') {
     router.navigate('/orders');
     return;
   }

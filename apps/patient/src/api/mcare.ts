@@ -36,6 +36,52 @@ export interface Reminder {
   pills_left?: number | null;
   pills_per_dose?: number;
   days_left?: number | null;
+  /** Signed link to the photo of the tablet or strip, shown on the alarm. */
+  pill_photo_url?: string | null;
+  pill_color?: PillColor | null;
+  pill_shape?: PillShape | null;
+}
+
+export const PILL_COLORS = ['white', 'yellow', 'orange', 'pink', 'red', 'blue', 'green', 'brown'] as const;
+export const PILL_SHAPES = ['round', 'oval', 'capsule', 'other'] as const;
+export type PillColor = (typeof PILL_COLORS)[number];
+export type PillShape = (typeof PILL_SHAPES)[number];
+
+export interface PillTag {
+  pill_color?: PillColor | null;
+  pill_shape?: PillShape | null;
+}
+
+/** A saved prescription that can be ordered again without a new photo. */
+export interface VaultPrescription {
+  id: number;
+  title: string | null;
+  valid_until: string | null;
+  is_expired: boolean;
+  created_at: string;
+  file_urls: string[];
+  reorders: number;
+}
+
+export interface AdherenceRow {
+  reminder_id: number;
+  medicine: string;
+  time: string;
+  scheduled: number;
+  taken: number;
+  skipped: number;
+  missed: number;
+  not_recorded: number;
+  taken_percent: number;
+}
+
+export interface AdherenceReport {
+  patient: { name: string | null; mobile_number: string };
+  days: number;
+  from: string;
+  to: string;
+  totals: Omit<AdherenceRow, 'reminder_id' | 'medicine' | 'time' | 'taken_percent'> & { taken_percent: number | null };
+  medicines: AdherenceRow[];
 }
 
 export interface PillCount {
@@ -183,13 +229,35 @@ export const api = {
       return r.data;
     }),
 
-  createReminder: (r: { time: string; days: Day[]; medicine_name?: string; note?: string; timezone: string } & PillCount) =>
+  createReminder: (r: { time: string; days: Day[]; medicine_name?: string; note?: string; timezone: string } & PillCount & PillTag) =>
     thenResync(request<{ data: Reminder }>('POST', '/reminders', { body: r }).then((x) => x.data)),
 
-  updateReminder: (id: number, r: { time: string; days: Day[]; medicine_name?: string; timezone: string } & PillCount) =>
+  updateReminder: (id: number, r: { time: string; days: Day[]; medicine_name?: string; timezone: string } & PillCount & PillTag) =>
     thenResync(request<{ data: Reminder }>('PUT', `/reminders/${id}`, { body: r }).then((x) => x.data)),
 
   toggleReminder: (id: number) => thenResync(request('PUT', `/reminders/${id}/toggle`)),
+
+  uploadPillPhoto: (id: number, uri: string) => {
+    const form = new FormData();
+    form.append('photo', { uri, name: 'pill.jpg', type: 'image/jpeg' } as unknown as Blob);
+    return request<{ data: { pill_photo_url: string } }>('POST', `/reminders/${id}/pill-photo`, { form }).then((r) => r.data);
+  },
+
+  deletePillPhoto: (id: number) => request('DELETE', `/reminders/${id}/pill-photo`),
+
+  vault: () => request<{ data: VaultPrescription[] }>('GET', '/user/prescription-vault').then((r) => r.data),
+
+  updateVault: (id: number, body: { title?: string | null; valid_until?: string | null }) =>
+    request('PUT', `/user/prescription-vault/${id}`, { body }),
+
+  /** Sends an earlier prescription again, to pharmacies near the address, with no new photo. */
+  reorderPrescription: (p: { prescriptionId: number; latitude: number; longitude: number; addressId?: number }) =>
+    request<{ message: string; assigned_pharmacies: number }>('POST', '/prescriptions', {
+      body: { reorder_of: p.prescriptionId, mode: 'nearby', latitude: p.latitude, longitude: p.longitude, address_id: p.addressId },
+    }),
+
+  adherenceReport: (days = 30) =>
+    request<{ data: AdherenceReport }>('GET', '/user/adherence-report', { query: { days } }).then((r) => r.data),
 
   deleteReminder: (id: number) => thenResync(request('DELETE', `/reminders/${id}`)),
 

@@ -58,6 +58,9 @@ class ReminderController extends Controller
                     'pills_left' => $item->pillsRemaining() === null ? null : (int) floor($item->pillsRemaining()),
                     'pills_per_dose' => $item->pills_per_dose,
                     'days_left' => $item->daysLeft(),
+                    'pill_photo_url' => \App\Support\PrivateFiles::url($item->pill_photo),
+                    'pill_color' => $item->pill_color,
+                    'pill_shape' => $item->pill_shape,
                 ];
             });
 
@@ -85,6 +88,8 @@ class ReminderController extends Controller
             'medicine_name' => 'nullable|string|max:255',
             'pills_left' => 'nullable|integer|min:0|max:10000',
             'pills_per_dose' => 'nullable|numeric|min:0.25|max:20',
+            'pill_color' => 'nullable|in:'.implode(',', Reminder::PILL_COLORS),
+            'pill_shape' => 'nullable|in:'.implode(',', Reminder::PILL_SHAPES),
         ]);
 
         if ($validator->fails()) {
@@ -101,6 +106,8 @@ class ReminderController extends Controller
             'timezone' => $this->normalizeTimezone($request->timezone),
             'note' => $request->note,
             'medicine_name' => $request->medicine_name,
+            'pill_color' => $request->pill_color,
+            'pill_shape' => $request->pill_shape,
             'is_active' => true
         ] + $this->pillFields($request));
 
@@ -127,6 +134,8 @@ class ReminderController extends Controller
             'is_active' => 'nullable|boolean',
             'pills_left' => 'nullable|integer|min:0|max:10000',
             'pills_per_dose' => 'nullable|numeric|min:0.25|max:20',
+            'pill_color' => 'nullable|in:'.implode(',', Reminder::PILL_COLORS),
+            'pill_shape' => 'nullable|in:'.implode(',', Reminder::PILL_SHAPES),
         ]);
 
         if ($validator->fails()) {
@@ -141,7 +150,9 @@ class ReminderController extends Controller
             'days',
             'note',
             'medicine_name',
-            'is_active'
+            'is_active',
+            'pill_color',
+            'pill_shape',
         ]);
 
         if ($request->has('timezone')) {
@@ -182,6 +193,7 @@ class ReminderController extends Controller
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
 
+        \App\Support\PrivateFiles::delete($reminder->pill_photo);
         $reminder->delete();
 
         return response()->json([
@@ -200,5 +212,42 @@ class ReminderController extends Controller
             'success' => true,
             'data' => $reminder
         ]);
+    }
+
+    /** Photo of the strip or tablet, shown on the alarm so the right one is taken. */
+    public function storePillPhoto($id, Request $request)
+    {
+        $reminder = Reminder::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+
+        $validator = Validator::make($request->all(), [
+            'photo' => 'required|file|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'message' => $validator->errors()->first()], 422);
+        }
+
+        $old = $reminder->pill_photo;
+        $reminder->pill_photo = $request->file('photo')->store('reminders/pills', \App\Support\PrivateFiles::DISK);
+        $reminder->save();
+        \App\Support\PrivateFiles::delete($old);
+
+        return response()->json([
+            'success' => true,
+            'data' => ['pill_photo_url' => \App\Support\PrivateFiles::url($reminder->pill_photo)],
+        ]);
+    }
+
+    public function destroyPillPhoto($id, Request $request)
+    {
+        $reminder = Reminder::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+
+        \App\Support\PrivateFiles::delete($reminder->pill_photo);
+        $reminder->update(['pill_photo' => null]);
+
+        return response()->json(['success' => true]);
     }
 }

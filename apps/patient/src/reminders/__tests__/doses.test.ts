@@ -93,14 +93,14 @@ describe('refill plan', () => {
   const withDays = (id: number, days_left: number | null, active = true) => ({ ...r(id, '08:00', every, active), days_left });
   const at = (p: { at: Date }) => `${p.at.getDate()} ${p.at.getHours()}:00`;
 
-  test('warns each morning from 3 days before running out', () => {
+  test('warns at 5, 3, 1 and 0 days left', () => {
     const now = new Date(2026, 10, 5, 9, 0); // 5 Nov, 9 am
-    const plan = refillPlan([withDays(1, 5)], now);
+    const plan = refillPlan([withDays(1, 7)], now);
     expect(plan.map((p) => [at(p), p.daysLeft])).toEqual([
-      ['7 10:00', 3],
-      ['8 10:00', 2],
-      ['9 10:00', 1],
-      ['10 10:00', 0],
+      ['7 10:00', 5],
+      ['9 10:00', 3],
+      ['11 10:00', 1],
+      ['12 10:00', 0],
     ]);
   });
 
@@ -112,8 +112,8 @@ describe('refill plan', () => {
   test('skips reminders without a tablet count or switched off, and stays within the iPhone limit', () => {
     const now = new Date(2026, 10, 5, 9, 0);
     expect(refillPlan([withDays(1, null), withDays(2, 1, false)], now)).toEqual([]);
-    // Plenty left: the first warning is set for 27 days from now, so it comes even if the app stays closed.
-    expect(at(refillPlan([withDays(3, 30)], now)[0])).toBe('2 10:00');
+    // Plenty left: the first warning is set for 25 days from now, so it comes even if the app stays closed.
+    expect(at(refillPlan([withDays(3, 30)], now)[0])).toBe('30 10:00');
     expect(refillPlan([withDays(1, 1), withDays(2, 2), withDays(3, 3)], now)).toHaveLength(MAX_REFILL_ALERTS);
     expect(MAX_ALARMS + MAX_REFILL_ALERTS).toBeLessThanOrEqual(60);
   });

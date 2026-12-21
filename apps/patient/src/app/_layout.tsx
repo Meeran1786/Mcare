@@ -52,6 +52,8 @@ function RootStack() {
           <Stack.Screen name="addresses" options={{ title: t('addresses') }} />
           <Stack.Screen name="address/new" options={{ title: t('addAddress') }} />
           <Stack.Screen name="help" options={{ title: t('help') }} />
+          <Stack.Screen name="prescriptions" options={{ title: t('myPrescriptions') }} />
+          <Stack.Screen name="report" options={{ title: t('medicineReport') }} />
           <Stack.Screen name="family/index" options={{ title: t('family') }} />
           <Stack.Screen name="family/[id]" options={{ title: t('family') }} />
           <Stack.Screen name="alarm" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />

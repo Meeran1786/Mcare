@@ -73,4 +73,17 @@ return [
         'max_verify_attempts' => (int) env('OTP_MAX_VERIFY_ATTEMPTS', 5),
     ],
 
+    // Missed-dose alerts to family by WhatsApp or an SMS gateway (off by default).
+    'caregiver_alerts' => [
+        'channels' => env('CAREGIVER_ALERT_CHANNELS', ''),
+        'webhook_url' => env('CAREGIVER_ALERT_WEBHOOK_URL'),
+        'whatsapp' => [
+            'token' => env('WHATSAPP_CLOUD_TOKEN'),
+            'phone_number_id' => env('WHATSAPP_CLOUD_PHONE_NUMBER_ID'),
+            'template' => env('WHATSAPP_MISSED_DOSE_TEMPLATE', 'missed_dose'),
+            'language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'en'),
+            'version' => env('WHATSAPP_GRAPH_VERSION', 'v21.0'),
+        ],
+    ],
+
 ];

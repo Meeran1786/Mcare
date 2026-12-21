@@ -33,8 +33,10 @@ class PrescriptionController extends Controller
     }
 
     $validator = Validator::make($request->all(), [
-        'files' => 'required|array|min:1',
+        // A repeat order reuses the photos of an earlier prescription instead.
+        'files' => 'required_without:reorder_of|array|min:1',
         'files.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120',
+        'reorder_of' => 'nullable|integer',
         'mode' => 'required|in:nearby,single',
         'latitude' => 'required|numeric',
         'longitude' => 'required|numeric',
@@ -51,6 +53,24 @@ class PrescriptionController extends Controller
         ], 422);
     }
 
+    $source = null;
+    if ($request->filled('reorder_of')) {
+        $source = Prescription::with('files')
+            ->where('id', $request->reorder_of)
+            ->where('user_id', $user->id)
+            ->first();
+        if (!$source || $source->files->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'Prescription not found.'], 404);
+        }
+        if ($source->valid_until && $source->valid_until->lt(now()->startOfDay())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This prescription has expired. Please upload a new one.',
+                'code' => 'PRESCRIPTION_EXPIRED',
+            ], 422);
+        }
+    }
+
     DB::beginTransaction();
 
     try {
@@ -64,16 +84,34 @@ class PrescriptionController extends Controller
             'longitude' => $request->longitude ?? null,
             'address_id' => $request->address_id,
             'notes' => $request->notes,
-            'status' => 'sent'
+            'status' => 'sent',
+            'title' => $source?->title,
+            'valid_until' => $source?->valid_until,
+            'reorder_of' => $source?->id,
         ]);
 
         // âœ… Save files
-        foreach ($request->file('files') as $file) {
+        foreach ($request->file('files') ?? [] as $file) {
             $path = $file->store(PrescriptionFile::DIRECTORY, PrescriptionFile::DISK);
 
             PrescriptionFile::create([
                 'prescription_id' => $prescription->id,
                 'file_path' => $path
+            ]);
+        }
+
+        // Repeat order: own copies of the earlier photos, so deleting one
+        // prescription never removes the other's files.
+        foreach ($source?->files ?? [] as $old) {
+            $disk = \Illuminate\Support\Facades\Storage::disk(PrescriptionFile::DISK);
+            if (!$disk->exists($old->file_path)) {
+                continue;
+            }
+            $copy = PrescriptionFile::DIRECTORY.'/'.\Illuminate\Support\Str::random(40).'.'.pathinfo($old->file_path, PATHINFO_EXTENSION);
+            $disk->copy($old->file_path, $copy);
+            PrescriptionFile::create([
+                'prescription_id' => $prescription->id,
+                'file_path' => $copy
             ]);
         }
 

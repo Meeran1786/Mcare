@@ -63,6 +63,6 @@ Schedule::command('doses:check-missed --grace=30')
     ->everyFiveMinutes()
     ->withoutOverlapping();
 
-Schedule::command('reminders:check-refills --days=3')
+Schedule::command('reminders:check-refills --days=5')
     ->hourly()
     ->withoutOverlapping();
