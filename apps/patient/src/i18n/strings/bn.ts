@@ -245,6 +245,10 @@ const bn: Strings = {
   reportNotRecorded: 'লেখা নেই',
   reportNoDoses: 'গত 30 দিনে এখনও কোনো ডোজ নেই।',
   months: '{n} মাস',
+  substituteLine: '{prescribed}-এর বদলে: {substitute}',
+  keepCold: 'এই ওষুধগুলো ফ্রিজে রাখুন।',
+  deliveryCode: 'ডেলিভারি কোড: {code}',
+  deliveryCodeHint: 'ওষুধ পাওয়ার সময় এই কোডটি ডেলিভারি কর্মীকে বলুন।',
 };
 
 export default bn;

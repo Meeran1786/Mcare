@@ -90,3 +90,38 @@ export function addressLine(a: Order['address'] | null | undefined): string {
 export function needsQuote(order: { status: string; quote_status?: string | null }): boolean {
   return (order.status === 'pending' || order.status === 'accepted') && order.quote_status !== 'approved';
 }
+
+/** Six-digit pincodes from free text ("500024, 500036 500059"); also the bits that aren't pincodes. */
+export function parsePincodes(text: string): { pincodes: string[]; invalid: string[] } {
+  const parts = text.split(/[\s,;]+/).filter(Boolean);
+  const pincodes = [...new Set(parts.filter((p) => /^[1-9]\d{5}$/.test(p)))];
+  return { pincodes, invalid: parts.filter((p) => !/^[1-9]\d{5}$/.test(p)) };
+}
+
+/** Substitute rows with both names filled in, trimmed. Half-filled rows are dropped. */
+export function cleanSubstitutes<T extends { prescribed: string; substitute: string }>(rows: T[]): T[] {
+  return rows
+    .map((r) => ({ ...r, prescribed: r.prescribed.trim(), substitute: r.substitute.trim() }))
+    .filter((r) => r.prescribed && r.substitute);
+}
+
+/**
+ * Expiry as printed on a strip ("08/27", "8/2027") to the last day of that
+ * month ("2027-08-31"). null when it isn't a month and year.
+ */
+export function parseExpiry(text: string): string | null {
+  const m = text.trim().match(/^(\d{1,2})\s*[/.-]\s*(\d{2}|\d{4})$/);
+  if (!m) return null;
+  const month = Number(m[1]);
+  const year = m[2].length === 2 ? 2000 + Number(m[2]) : Number(m[2]);
+  if (month < 1 || month > 12 || year < 2000 || year > 2100) return null;
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, '0')}-${String(last).padStart(2, '0')}`;
+}
+
+/** "2027-08-31" back to "08/2027" for the expiry field. */
+export function formatExpiry(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const [y, m] = iso.slice(0, 10).split('-');
+  return y && m ? `${m}/${y}` : '';
+}

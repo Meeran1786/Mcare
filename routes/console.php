@@ -66,3 +66,7 @@ Schedule::command('doses:check-missed --grace=30')
 Schedule::command('reminders:check-refills --days=5')
     ->hourly()
     ->withoutOverlapping();
+
+Schedule::command('medicines:expiry-alerts')
+    ->dailyAt('09:00')
+    ->withoutOverlapping();

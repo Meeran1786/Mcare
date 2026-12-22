@@ -36,7 +36,16 @@ class Order extends Model
         'delivery_clock_time',
         'delivery_note',
         'completed_at',
+        'substitutes',
+        'needs_cold_chain',
+        'delivery_otp',
+        'delivery_photo',
+        'delivery_proof',
+        'delivery_proved_at',
     ];
+
+    /** The delivery code is for the patient only; see OrderController::deliveryCode. */
+    protected $hidden = ['delivery_otp', 'delivery_photo'];
 
     /*
     |--------------------------------------------------------------------------
@@ -78,5 +87,8 @@ class Order extends Model
         'delivery_time' => 'datetime',
         'delivery_date' => 'date',
         'completed_at' => 'datetime',
+        'substitutes' => 'array',
+        'needs_cold_chain' => 'boolean',
+        'delivery_proved_at' => 'datetime',
     ];
 }

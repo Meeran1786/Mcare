@@ -24,6 +24,7 @@ class PrivateFiles
         'pharmacies/licenses',
         'pharmacies/gst',
         'reminders/pills',
+        'orders/delivery',
     ];
 
     /** Route constraint for {path}: one of DIRECTORIES plus a plain file name. */

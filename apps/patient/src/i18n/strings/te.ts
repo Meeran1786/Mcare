@@ -245,6 +245,10 @@ const te: Strings = {
   reportNotRecorded: 'నమోదు కాలేదు',
   reportNoDoses: 'గత 30 రోజుల్లో ఇంకా మోతాదులు లేవు.',
   months: '{n} నెలలు',
+  substituteLine: '{prescribed} బదులుగా: {substitute}',
+  keepCold: 'ఈ మందులను ఫ్రిజ్\u200cలో ఉంచండి.',
+  deliveryCode: 'డెలివరీ కోడ్: {code}',
+  deliveryCodeHint: 'మందులు అందినప్పుడు ఈ కోడ్\u200cను డెలివరీ వ్యక్తికి చెప్పండి.',
 };
 
 export default te;

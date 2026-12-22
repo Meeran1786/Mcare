@@ -354,6 +354,12 @@ class PharmacyController extends Controller
                     'opening_time' => $pharmacy->opening_time,
                     'closing_time' => $pharmacy->closing_time,
                     'is_delivery_available' => $pharmacy->is_delivery_available,
+                    'show_on_website' => (bool) $pharmacy->show_on_website,
+                    'delivery_radius_km' => $pharmacy->delivery_radius_km,
+                    'service_pincodes' => $pharmacy->service_pincodes ?? [],
+                    'website_url' => $pharmacy->is_verified && $pharmacy->show_on_website && $pharmacy->slug
+                        ? \App\Support\Seo::url('/pharmacies/' . \App\Support\Seo::citySlug($pharmacy->city) . '/' . $pharmacy->slug)
+                        : null,
 
                     'pharmacy_photo_url' => $pharmacy->pharmacy_photo
                         ? Storage::disk('public')->url($pharmacy->pharmacy_photo)

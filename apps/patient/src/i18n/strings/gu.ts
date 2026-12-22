@@ -245,6 +245,10 @@ const gu: Strings = {
   reportNotRecorded: 'નોંધ નથી',
   reportNoDoses: 'છેલ્લા 30 દિવસમાં હજુ કોઈ ડોઝ નથી.',
   months: '{n} મહિના',
+  substituteLine: '{prescribed}ને બદલે: {substitute}',
+  keepCold: 'આ દવાઓ ફ્રિજમાં રાખો.',
+  deliveryCode: 'ડિલિવરી કોડ: {code}',
+  deliveryCodeHint: 'દવાઓ મળે ત્યારે આ કોડ ડિલિવરી કરનારને કહો.',
 };
 
 export default gu;

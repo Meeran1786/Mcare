@@ -10,6 +10,8 @@ use App\Models\Prescription;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use App\Support\PrivateFiles;
 
 class OrderController extends Controller
 {
@@ -471,6 +473,12 @@ class OrderController extends Controller
             $data['delivery_note'] = $request->delivery_note;
         }
 
+        // A 4-digit code the patient tells the delivery person; the 2.0
+        // Partner app asks for it (or a photo) before marking delivered.
+        if ($request->status === 'out_for_delivery' && !$order->delivery_otp) {
+            $data['delivery_otp'] = (string) random_int(1000, 9999);
+        }
+
         DB::transaction(function () use ($order, $data, $request) {
             $order->update($data);
             $this->syncPrescriptionStatus($order, $request->status);
@@ -873,5 +881,81 @@ class OrderController extends Controller
             ],
             'data' => $rows,
         ]);
+    }
+
+    /**
+     * The patient's delivery code, shown in Mcare+ while the order is on the way.
+     */
+    public function deliveryCode(Request $request, $id)
+    {
+        $order = Order::where('id', $id)->where('user_id', $request->user()->id)->first();
+
+        if (!$order) {
+            return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
+        }
+
+        $show = $order->status === 'out_for_delivery' && $order->delivery_otp;
+
+        return response()->json(['success' => true, 'data' => ['code' => $show ? $order->delivery_otp : null]]);
+    }
+
+    /**
+     * Marks an order delivered with proof: the patient's 4-digit code, or a
+     * photo of the handover when the patient can't give the code. The old
+     * status route still works for older Partner apps.
+     */
+    public function deliverWithProof(Request $request, $id)
+    {
+        $request->validate([
+            'otp' => 'nullable|digits:4|required_without:photo',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:5120|required_without:otp',
+        ]);
+
+        $pharmacy = Pharmacy::where('user_id', $request->user()->id)->first();
+        $order = $pharmacy ? Order::where('id', $id)->where('pharmacy_id', $pharmacy->id)->first() : null;
+
+        if (!$order) {
+            return response()->json(['success' => false, 'message' => 'Order not found.'], 404);
+        }
+        if ($order->status !== 'out_for_delivery') {
+            return response()->json(['success' => false, 'message' => 'Only an order that is out for delivery can be delivered.'], 422);
+        }
+
+        $update = ['status' => 'delivered', 'delivery_proved_at' => now()];
+
+        if ($request->filled('otp')) {
+            $key = 'delivery-otp:' . $order->id;
+            if (RateLimiter::tooManyAttempts($key, 5)) {
+                return response()->json([
+                    'success' => false,
+                    'code' => 'TOO_MANY_TRIES',
+                    'message' => 'Too many wrong codes. Please take a photo of the delivery instead.',
+                ], 429);
+            }
+            if (!$order->delivery_otp || !hash_equals($order->delivery_otp, $request->otp)) {
+                RateLimiter::hit($key, 600);
+                return response()->json(['success' => false, 'code' => 'WRONG_CODE', 'message' => 'That code is not right.'], 422);
+            }
+            RateLimiter::clear($key);
+            $update['delivery_proof'] = 'otp';
+        } else {
+            $update['delivery_proof'] = 'photo';
+            $update['delivery_photo'] = $request->file('photo')->store('orders/delivery', PrivateFiles::DISK);
+        }
+
+        DB::transaction(function () use ($order, $update) {
+            $order->update($update);
+            $this->syncPrescriptionStatus($order, 'delivered');
+        });
+
+        $order->refresh();
+        app(\App\Services\OrderNotificationService::class)->send(
+            $order->user,
+            $order,
+            'delivered',
+            app(\App\Services\FirebaseService::class)
+        );
+
+        return response()->json(['success' => true, 'message' => 'Delivered.', 'data' => $order]);
     }
 }

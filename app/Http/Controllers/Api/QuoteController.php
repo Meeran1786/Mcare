@@ -24,6 +24,13 @@ class QuoteController extends Controller
         $data = $request->validate([
             'amount' => 'required|numeric|min:1|max:1000000',
             'note' => 'nullable|string|max:500',
+            // Medicines the pharmacy gives instead of the prescribed ones; the
+            // patient sees them with the price and approves both together.
+            'substitutes' => 'nullable|array|max:10',
+            'substitutes.*.prescribed' => 'required|string|max:120',
+            'substitutes.*.substitute' => 'required|string|max:120',
+            'substitutes.*.note' => 'nullable|string|max:200',
+            'needs_cold_chain' => 'nullable|boolean',
         ]);
 
         $pharmacy = Pharmacy::where('user_id', $request->user()->id)->first();
@@ -44,6 +51,8 @@ class QuoteController extends Controller
         $order->update([
             'quote_amount' => $data['amount'],
             'quote_note' => $data['note'] ?? null,
+            'substitutes' => $this->cleanSubstitutes($data['substitutes'] ?? []),
+            'needs_cold_chain' => (bool) ($data['needs_cold_chain'] ?? false),
             'quote_status' => $patientCanApprove ? 'pending' : 'approved',
             'quoted_at' => now(),
             'quote_responded_at' => $patientCanApprove ? null : now(),
@@ -52,12 +61,14 @@ class QuoteController extends Controller
         ]);
 
         $amount = $this->rupees($order->quote_amount);
+        $swaps = count($order->substitutes ?? []);
+        $extra = $swaps ? ' ' . ($swaps === 1 ? '1 medicine is a substitute.' : "{$swaps} medicines are substitutes.") : '';
         $this->notify(
             $order->user_id,
             'Price from ' . $pharmacy->pharmacy_name,
             $patientCanApprove
-                ? "Your medicines cost {$amount}. Open Mcare+ to approve the order."
-                : "Your medicines cost {$amount}.",
+                ? "Your medicines cost {$amount}.{$extra} Open Mcare+ to approve the order."
+                : "Your medicines cost {$amount}.{$extra}",
             'QUOTE_SENT',
             $order->id
         );
@@ -108,6 +119,17 @@ class QuoteController extends Controller
         }
 
         return response()->json(['success' => true, 'data' => $order->fresh()]);
+    }
+
+    private function cleanSubstitutes(array $rows): ?array
+    {
+        $rows = array_values(array_map(fn ($r) => array_filter([
+            'prescribed' => trim($r['prescribed']),
+            'substitute' => trim($r['substitute']),
+            'note' => isset($r['note']) ? trim($r['note']) : null,
+        ], fn ($v) => $v !== null && $v !== ''), $rows));
+
+        return $rows ?: null;
     }
 
     private function rupees($amount): string

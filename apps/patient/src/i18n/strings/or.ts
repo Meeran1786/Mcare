@@ -245,6 +245,10 @@ const or: Strings = {
   reportNotRecorded: 'ଲେଖା ନାହିଁ',
   reportNoDoses: 'ଗତ 30 ଦିନରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଡୋଜ୍ ନାହିଁ।',
   months: '{n} ମାସ',
+  substituteLine: '{prescribed} ବଦଳରେ: {substitute}',
+  keepCold: 'ଏହି ଔଷଧଗୁଡ଼ିକୁ ଫ୍ରିଜରେ ରଖନ୍ତୁ।',
+  deliveryCode: 'ଡେଲିଭରି କୋଡ୍: {code}',
+  deliveryCodeHint: 'ଔଷଧ ପାଇବା ବେଳେ ଏହି କୋଡ୍ ଡେଲିଭରି ବ୍ୟକ୍ତିଙ୍କୁ କୁହନ୍ତୁ।',
 };
 
 export default or;
