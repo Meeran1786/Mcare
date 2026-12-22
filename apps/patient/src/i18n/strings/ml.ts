@@ -245,6 +245,10 @@ const ml: Strings = {
   reportNotRecorded: 'രേഖപ്പെടുത്തിയില്ല',
   reportNoDoses: 'കഴിഞ്ഞ 30 ദിവസത്തിൽ ഇതുവരെ ഡോസ് ഇല്ല.',
   months: '{n} മാസം',
+  substituteLine: '{prescribed}ന് പകരം: {substitute}',
+  keepCold: 'ഈ മരുന്നുകൾ ഫ്രിഡ്ജിൽ വയ്ക്കുക.',
+  deliveryCode: 'ഡെലിവറി കോഡ്: {code}',
+  deliveryCodeHint: 'മരുന്നുകൾ കിട്ടുമ്പോൾ ഈ കോഡ് ഡെലിവറി ചെയ്യുന്നയാളോട് പറയുക.',
 };
 
 export default ml;

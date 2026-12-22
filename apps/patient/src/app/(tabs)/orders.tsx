@@ -83,17 +83,35 @@ export default function OrdersScreen() {
                 {t('quotePrice', { pharmacy: o.pharmacy?.pharmacy_name ?? 'Mcare', amount: rupees(o.quote_amount) })}
               </T>
               {!!o.quote_note && <T variant="small">{o.quote_note}</T>}
+              {(o.substitutes ?? []).map((sub, i) => (
+                <T key={i}>{t('substituteLine', { prescribed: sub.prescribed, substitute: sub.substitute })}</T>
+              ))}
               <BigButton label={t('approveQuote')} icon="check-bold" onPress={() => answer(o, true)} loading={busy === o.id} />
               <BigButton label={t('declineQuote')} icon="close" kind="secondary" onPress={() => answer(o, false)} disabled={busy === o.id} />
             </View>
           ) : o.total_amount ? (
             <T>{rupees(o.total_amount)}</T>
           ) : null}
+          {o.needs_cold_chain && <T variant="small">{t('keepCold')}</T>}
+          {o.status === 'out_for_delivery' && <DeliveryCode orderId={o.id} />}
           {DONE.includes(o.status) && (
             <BigButton label={t('reorder')} icon="refresh" onPress={() => reorder(o)} loading={busy === o.id} />
           )}
         </Card>
       ))}
     </Screen>
+  );
+}
+
+/** The code the patient gives the delivery person, so the pharmacy can mark the order delivered. */
+function DeliveryCode({ orderId }: { orderId: number }) {
+  const { t } = useSession();
+  const { data: code } = useLoad(() => api.deliveryCode(orderId));
+  if (!code) return null;
+  return (
+    <View style={styles.quote}>
+      <T variant="heading">{t('deliveryCode', { code })}</T>
+      <T variant="small">{t('deliveryCodeHint')}</T>
+    </View>
   );
 }

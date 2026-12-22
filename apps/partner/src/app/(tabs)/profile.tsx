@@ -84,6 +84,8 @@ export default function ProfileScreen() {
       <ErrorText>{error}</ErrorText>
       {!!info && <T color={colors.success}>{info}</T>}
       <BigButton label={t('editDetails')} icon="pencil" kind="secondary" onPress={() => router.push('/edit-pharmacy')} />
+      <BigButton label={t('myMedicines')} icon="pill" kind="secondary" onPress={() => router.push('/medicines')} />
+      <BigButton label={t('websiteTitle')} icon="web" kind="secondary" onPress={() => router.push('/website')} />
       <BigButton label={t('history')} icon="history" kind="secondary" onPress={() => router.push('/history')} />
       <BigButton label={t('exportTitle')} icon="file-export" kind="secondary" onPress={() => router.push('/export')} />
       <BigButton label={t('notifications')} icon="bell" kind="secondary" onPress={() => router.push('/notifications')} />

@@ -51,6 +51,8 @@ function RootStack() {
         <Stack.Screen name="notifications" options={{ title: t('notifications') }} />
         <Stack.Screen name="edit-pharmacy" options={{ title: t('editDetails') }} />
         <Stack.Screen name="export" options={{ title: t('exportTitle') }} />
+        <Stack.Screen name="medicines" options={{ title: t('myMedicines') }} />
+        <Stack.Screen name="website" options={{ title: t('websiteTitle') }} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn}>

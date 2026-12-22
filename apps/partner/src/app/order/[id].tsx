@@ -1,15 +1,17 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
-import { api, type DeliveryUpdate, type Order } from '@/api/partner';
+import { api, type DeliveryUpdate, type Order, type Substitute } from '@/api/partner';
 import { CallButton, PrescriptionImages, StatusPill } from '@/components/bits';
+import { pickImages } from '@/components/pick-image';
 import { BigButton, Card, ErrorText, Field, Loading, Screen, T } from '@/components/ui';
 import { useLoad } from '@/hooks';
 import { formatClock, formatDate, statusLabel } from '@/i18n';
 import {
   addressLine,
+  cleanSubstitutes,
   deliveryAddress,
   isClosed,
   missingForDispatch,
@@ -59,6 +61,15 @@ export default function OrderScreen() {
         {!!p?.notes && <T variant="small">{`${t('patientNote')}: ${p.notes}`}</T>}
       </Card>
       <CallButton phone={order.user?.mobile_number} />
+      {order.needs_cold_chain && <T color={colors.primaryDark}>{t('coldChainOrder')}</T>}
+      {!!order.substitutes?.length && !needsQuote(order) && (
+        <Card>
+          <T variant="small">{t('substitutesSent')}</T>
+          {order.substitutes.map((s, i) => (
+            <T key={i}>{`${s.prescribed} → ${s.substitute}`}</T>
+          ))}
+        </Card>
+      )}
 
       {needsQuote(order) ? <Quote order={order} onChange={setOrder} reload={reload} /> : <Steps order={order} onChange={setOrder} />}
 
@@ -78,6 +89,8 @@ function Quote({ order, onChange, reload }: { order: Order; onChange: (o: Order)
   const [editing, setEditing] = useState(!waiting);
   const [amount, setAmount] = useState(order.quote_amount ? String(Number(order.quote_amount)) : '');
   const [note, setNote] = useState(order.quote_note ?? '');
+  const [subs, setSubs] = useState<Substitute[]>(order.substitutes?.length ? order.substitutes : []);
+  const [cold, setCold] = useState(!!order.needs_cold_chain);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
@@ -88,7 +101,10 @@ function Quote({ order, onChange, reload }: { order: Order; onChange: (o: Order)
     setError('');
     setBusy(true);
     try {
-      const r = await api.sendQuote(order.id, parsed, note.trim() || undefined);
+      const r = await api.sendQuote(order.id, parsed, note.trim() || undefined, {
+        substitutes: cleanSubstitutes(subs),
+        needs_cold_chain: cold,
+      });
       onChange({ ...order, ...r.data });
       setInfo(r.auto_approved ? t('quoteAutoApproved') : '');
       setEditing(false);
@@ -116,6 +132,13 @@ function Quote({ order, onChange, reload }: { order: Order; onChange: (o: Order)
       <Field label={t('amount')} placeholder={t('amountHint')} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
       {!!amount && parseAmount(amount) !== null && <T variant="small">{money(parseAmount(amount))}</T>}
       <Field label={t('quoteNote')} value={note} onChangeText={setNote} multiline />
+      <Substitutes rows={subs} onChange={setSubs} />
+      <View style={styles.row}>
+        <View style={{ flex: 1 }}>
+          <T>{t('needsColdChain')}</T>
+        </View>
+        <Switch value={cold} onValueChange={setCold} accessibilityLabel={t('needsColdChain')} trackColor={{ true: colors.primary, false: colors.border }} />
+      </View>
       <ErrorText>{error}</ErrorText>
       {!!info && <T color={colors.success}>{info}</T>}
       <BigButton label={t('sendQuote')} icon="send" onPress={send} loading={busy} disabled={busy} />
@@ -139,6 +162,7 @@ function Steps({ order, onChange }: { order: Order; onChange: (o: Order) => void
   if (isClosed(order.status)) return <T color={colors.muted}>{t('orderClosed')}</T>;
 
   const next = nextStatus(order.status);
+  if (order.status === 'out_for_delivery') return <Deliver order={order} onChange={onChange} />;
 
   function details(): DeliveryUpdate | null {
     const parsed = amount.trim() ? parseAmount(amount) : undefined;
@@ -214,6 +238,73 @@ function Steps({ order, onChange }: { order: Order; onChange: (o: Order) => void
           disabled={!!busy}
         />
       )}
+    </Card>
+  );
+}
+
+/** Substitute rows inside the price: what was prescribed and what the pharmacy gives instead. */
+function Substitutes({ rows, onChange }: { rows: Substitute[]; onChange: (rows: Substitute[]) => void }) {
+  const { t } = useSession();
+  const set = (i: number, key: 'prescribed' | 'substitute', value: string) =>
+    onChange(rows.map((r, j) => (j === i ? { ...r, [key]: value } : r)));
+  return (
+    <View style={{ gap: space.sm }}>
+      <T variant="heading">{t('substitutesTitle')}</T>
+      <T variant="small">{t('substitutesHint')}</T>
+      {rows.map((r, i) => (
+        <Card key={i}>
+          <Field label={t('prescribedMedicine')} value={r.prescribed} onChangeText={(v) => set(i, 'prescribed', v)} />
+          <Field label={t('substituteMedicine')} value={r.substitute} onChangeText={(v) => set(i, 'substitute', v)} />
+          <BigButton label={t('removeRow')} icon="close" kind="secondary" onPress={() => onChange(rows.filter((_, j) => j !== i))} />
+        </Card>
+      ))}
+      {rows.length < 10 && (
+        <BigButton label={t('addSubstitute')} icon="swap-horizontal" kind="secondary" onPress={() => onChange([...rows, { prescribed: '', substitute: '' }])} />
+      )}
+    </View>
+  );
+}
+
+/** Last step: the patient's 4-digit code, or a photo of the handover. */
+function Deliver({ order, onChange }: { order: Order; onChange: (o: Order) => void }) {
+  const { t } = useSession();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState<'code' | 'photo' | null>(null);
+  const [error, setError] = useState('');
+
+  async function send(proof: { otp: string } | { photoUri: string }, kind: 'code' | 'photo') {
+    setBusy(kind);
+    setError('');
+    try {
+      const saved = await api.deliver(order.id, proof);
+      onChange({ ...order, ...saved });
+    } catch (e) {
+      const c = e instanceof ApiError ? (e.body as { code?: string } | null)?.code : undefined;
+      setError(c === 'WRONG_CODE' ? t('wrongCode') : c === 'TOO_MANY_TRIES' ? t('tooManyCodes') : t('somethingWrong'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function photo() {
+    const [uri] = await pickImages('camera', 1);
+    if (uri) send({ photoUri: uri }, 'photo');
+  }
+
+  return (
+    <Card>
+      <T variant="heading">{t('deliverTitle')}</T>
+      <T variant="small">{t('deliverHint')}</T>
+      <Field label={t('deliveryCode')} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={4} />
+      <ErrorText>{error}</ErrorText>
+      <BigButton
+        label={t('confirmDelivered')}
+        icon="check-bold"
+        onPress={() => send({ otp: code }, 'code')}
+        loading={busy === 'code'}
+        disabled={!!busy || code.length !== 4}
+      />
+      <BigButton label={t('noCodePhoto')} icon="camera" kind="secondary" onPress={photo} loading={busy === 'photo'} disabled={!!busy} />
     </Card>
   );
 }

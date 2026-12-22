@@ -245,6 +245,10 @@ const ur: Strings = {
   reportNotRecorded: 'درج نہیں',
   reportNoDoses: 'پچھلے 30 دنوں میں ابھی کوئی خوراک نہیں۔',
   months: '{n} مہینے',
+  substituteLine: '{prescribed} کی جگہ: {substitute}',
+  keepCold: 'یہ دوائیں فریج میں رکھیں۔',
+  deliveryCode: 'ڈلیوری کوڈ: {code}',
+  deliveryCodeHint: 'دوائیں ملنے پر یہ کوڈ ڈلیوری والے کو بتائیں۔',
 };
 
 export default ur;

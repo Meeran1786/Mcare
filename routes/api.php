@@ -160,6 +160,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/user/orders/{id}/quote/approve', [QuoteController::class, 'approve']);
     Route::post('/user/orders/{id}/quote/decline', [QuoteController::class, 'decline']);
 
+    // Mcare Partner tools: website listing, medicine listing, delivery proof
+    Route::put('/vendor/pharmacy/website', [\App\Http\Controllers\Api\PartnerToolsController::class, 'updateWebsite']);
+    Route::get('/vendor/medicines', [\App\Http\Controllers\Api\PartnerToolsController::class, 'medicines']);
+    Route::post('/vendor/medicines', [\App\Http\Controllers\Api\PartnerToolsController::class, 'addMedicine']);
+    Route::put('/vendor/medicines/{id}', [\App\Http\Controllers\Api\PartnerToolsController::class, 'updateMedicine'])->whereNumber('id');
+    Route::delete('/vendor/medicines/{id}', [\App\Http\Controllers\Api\PartnerToolsController::class, 'removeMedicine'])->whereNumber('id');
+    Route::post('/vendor/orders/{id}/deliver', [OrderController::class, 'deliverWithProof']);
+    Route::get('/user/orders/{id}/delivery-code', [OrderController::class, 'deliveryCode']);
+
     // Dose history and family (caregiver) links
     Route::get('/doses', [DoseController::class, 'index']);
     Route::post('/doses', [DoseController::class, 'store']);

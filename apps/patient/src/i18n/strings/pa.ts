@@ -245,6 +245,10 @@ const pa: Strings = {
   reportNotRecorded: 'ਦਰਜ ਨਹੀਂ',
   reportNoDoses: 'ਪਿਛਲੇ 30 ਦਿਨਾਂ ਵਿੱਚ ਹਾਲੇ ਕੋਈ ਖ਼ੁਰਾਕ ਨਹੀਂ।',
   months: '{n} ਮਹੀਨੇ',
+  substituteLine: '{prescribed} ਦੀ ਥਾਂ: {substitute}',
+  keepCold: 'ਇਹ ਦਵਾਈਆਂ ਫ੍ਰਿਜ ਵਿੱਚ ਰੱਖੋ।',
+  deliveryCode: 'ਡਿਲੀਵਰੀ ਕੋਡ: {code}',
+  deliveryCodeHint: "ਦਵਾਈਆਂ ਮਿਲਣ 'ਤੇ ਇਹ ਕੋਡ ਡਿਲੀਵਰੀ ਵਾਲੇ ਨੂੰ ਦੱਸੋ।",
 };
 
 export default pa;

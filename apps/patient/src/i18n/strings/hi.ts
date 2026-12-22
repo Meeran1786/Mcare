@@ -245,6 +245,10 @@ const hi: Strings = {
   reportNotRecorded: 'दर्ज नहीं',
   reportNoDoses: 'पिछले 30 दिनों में अभी कोई खुराक नहीं।',
   months: '{n} महीने',
+  substituteLine: '{prescribed} की जगह: {substitute}',
+  keepCold: 'ये दवाइयाँ फ्रिज में रखें।',
+  deliveryCode: 'डिलीवरी कोड: {code}',
+  deliveryCodeHint: 'दवाइयाँ मिलने पर यह कोड डिलीवरी वाले को बताएं।',
 };
 
 export default hi;

@@ -245,6 +245,10 @@ const ta: Strings = {
   reportNotRecorded: 'பதிவு இல்லை',
   reportNoDoses: 'கடந்த 30 நாட்களில் இன்னும் டோஸ் இல்லை.',
   months: '{n} மாதங்கள்',
+  substituteLine: '{prescribed}க்கு பதிலாக: {substitute}',
+  keepCold: 'இந்த மருந்துகளை ஃப்ரிட்ஜில் வைக்கவும்.',
+  deliveryCode: 'டெலிவரி குறியீடு: {code}',
+  deliveryCodeHint: 'மருந்துகள் கிடைக்கும்போது இந்தக் குறியீட்டை டெலிவரி நபரிடம் சொல்லுங்கள்.',
 };
 
 export default ta;

@@ -117,6 +117,10 @@ export interface Order {
   quote_amount?: string | number | null;
   quote_note?: string | null;
   quote_status?: 'pending' | 'approved' | 'declined' | null;
+  /** Medicines the pharmacy gives instead of the prescribed ones. */
+  substitutes?: { prescribed: string; substitute: string; note?: string }[] | null;
+  /** Insulin and other medicines that must stay cold. */
+  needs_cold_chain?: boolean;
   pharmacy?: Pharmacy | null;
 }
 
@@ -263,6 +267,10 @@ export const api = {
 
   orders: (status?: string) =>
     request<{ data: Paginated<Order> }>('GET', '/user/orders', { query: { status } }).then((r) => r.data.data),
+
+  /** The 4-digit code to give the delivery person; null until the order is on the way. */
+  deliveryCode: (id: number) =>
+    request<{ data: { code: string | null } }>('GET', `/user/orders/${id}/delivery-code`).then((r) => r.data.code),
 
   reorder: (id: number) => request<{ message: string }>('POST', `/orders/${id}/reorder`),
 

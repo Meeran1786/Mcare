@@ -244,6 +244,10 @@ const en = {
   reportNotRecorded: 'Not recorded',
   reportNoDoses: 'No doses in the last 30 days yet.',
   months: '{n} months',
+  substituteLine: 'Instead of {prescribed}: {substitute}',
+  keepCold: 'Keep these medicines in the fridge.',
+  deliveryCode: 'Delivery code: {code}',
+  deliveryCodeHint: 'Tell this code to the delivery person when you get your medicines.',
 };
 
 export type Strings = typeof en;

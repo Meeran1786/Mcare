@@ -37,6 +37,11 @@ export interface PharmacyDetails {
   gst_pages?: string[];
   verification_status: VerificationStatus;
   is_verified: boolean;
+  /** Website listing settings. Older servers leave these out. */
+  show_on_website?: boolean;
+  delivery_radius_km?: number | null;
+  service_pincodes?: string[];
+  website_url?: string | null;
 }
 
 export interface NewPharmacy {
@@ -115,6 +120,9 @@ export interface Order {
   quote_amount?: string | number | null;
   quote_note?: string | null;
   quote_status?: 'pending' | 'approved' | 'declined' | null;
+  substitutes?: Substitute[] | null;
+  needs_cold_chain?: boolean;
+  delivery_proof?: 'otp' | 'photo' | null;
   payment_status?: string;
   payment_method?: string;
   created_at: string;
@@ -215,6 +223,42 @@ function fileField(file: PickedFile | string, name: string) {
   return { uri: f.uri, name: `${name}.${ext}`, type } as unknown as Blob;
 }
 
+/** A medicine given instead of the prescribed one; the patient approves it with the price. */
+export interface Substitute {
+  prescribed: string;
+  substitute: string;
+  note?: string;
+}
+
+export interface WebsiteSettings {
+  show_on_website: boolean;
+  delivery_radius_km: number | null;
+  service_pincodes: string[];
+}
+
+/** One medicine from the shared list, with this pharmacy's stock details. */
+export interface StockItem {
+  id: number;
+  name: string;
+  strength: string | null;
+  form: string | null;
+  generic_name: string | null;
+  needs_cold_chain: boolean;
+  in_stock: boolean;
+  listed: boolean;
+  price: string | number | null;
+  stock_quantity: number | null;
+  expiry_date: string | null;
+  expires_soon: boolean;
+}
+
+export interface StockUpdate {
+  in_stock: boolean;
+  price?: number | null;
+  stock_quantity?: number | null;
+  expiry_date?: string | null;
+}
+
 /** The pharmacy's plan. Plans are sold only on the website, so no price here. */
 export interface PlanStatus {
   plan: string;
@@ -313,8 +357,36 @@ export const api = {
       (r) => r.data,
     ),
 
-  sendQuote: (id: number, amount: number, note?: string) =>
-    request<{ data: Order; auto_approved: boolean }>('POST', `/vendor/orders/${id}/quote`, { body: { amount, note } }),
+  sendQuote: (id: number, amount: number, note?: string, extra: { substitutes?: Substitute[]; needs_cold_chain?: boolean } = {}) =>
+    request<{ data: Order; auto_approved: boolean }>('POST', `/vendor/orders/${id}/quote`, {
+      body: { amount, note, ...extra },
+    }),
+
+  /** Marks an out-for-delivery order delivered with the patient's code or a handover photo. */
+  deliver: (id: number, proof: { otp: string } | { photoUri: string }) => {
+    if ('otp' in proof)
+      return request<{ data: Order }>('POST', `/vendor/orders/${id}/deliver`, { body: { otp: proof.otp } }).then((r) => r.data);
+    const form = new FormData();
+    form.append('photo', fileField(proof.photoUri, `delivery-${id}`));
+    return request<{ data: Order }>('POST', `/vendor/orders/${id}/deliver`, { form }).then((r) => r.data);
+  },
+
+  updateWebsite: (w: WebsiteSettings) =>
+    request<{ data: WebsiteSettings & { is_listed: boolean } }>('PUT', '/vendor/pharmacy/website', { body: w }).then(
+      (r) => r.data,
+    ),
+
+  medicines: (q?: string) =>
+    request<{ data: StockItem[]; summary: { stocked: number; expiring_soon: number } }>('GET', '/vendor/medicines', {
+      query: { q: q || undefined },
+    }),
+
+  addMedicine: (name: string, strength?: string) =>
+    request<{ data: { id: number } }>('POST', '/vendor/medicines', { body: { name, strength: strength || undefined } }),
+
+  updateMedicine: (id: number, u: StockUpdate) => request('PUT', `/vendor/medicines/${id}`, { body: u }),
+
+  removeMedicine: (id: number) => request('DELETE', `/vendor/medicines/${id}`),
 
   history: () => request<{ orders: HistoryOrder[] }>('GET', '/order-history').then((r) => r.orders),
 

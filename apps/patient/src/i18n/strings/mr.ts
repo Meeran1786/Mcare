@@ -245,6 +245,10 @@ const mr: Strings = {
   reportNotRecorded: 'नोंद नाही',
   reportNoDoses: 'मागील 30 दिवसांत अजून डोस नाहीत.',
   months: '{n} महिने',
+  substituteLine: '{prescribed} ऐवजी: {substitute}',
+  keepCold: 'ही औषधे फ्रिजमध्ये ठेवा.',
+  deliveryCode: 'डिलिव्हरी कोड: {code}',
+  deliveryCodeHint: 'औषधे मिळाल्यावर हा कोड डिलिव्हरी करणाऱ्याला सांगा.',
 };
 
 export default mr;

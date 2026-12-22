@@ -1,0 +1,21 @@
+name,strength,form,generic_name,category,needs_cold_chain,is_common
+Paracetamol,500 mg,tablet,Paracetamol,Fever and pain,no,yes
+Paracetamol,650 mg,tablet,Paracetamol,Fever and pain,no,yes
+Metformin,500 mg,tablet,Metformin,Diabetes,no,yes
+Glimepiride,1 mg,tablet,Glimepiride,Diabetes,no,yes
+Insulin glargine,100 IU/ml,injection,Insulin glargine,Diabetes,yes,yes
+Amlodipine,5 mg,tablet,Amlodipine,Blood pressure,no,yes
+Telmisartan,40 mg,tablet,Telmisartan,Blood pressure,no,yes
+Losartan,50 mg,tablet,Losartan,Blood pressure,no,yes
+Metoprolol,25 mg,tablet,Metoprolol,Heart,no,yes
+Atorvastatin,10 mg,tablet,Atorvastatin,Cholesterol,no,yes
+Aspirin,75 mg,tablet,Aspirin,Heart,no,yes
+Levothyroxine,50 mcg,tablet,Levothyroxine,Thyroid,no,yes
+Pantoprazole,40 mg,tablet,Pantoprazole,Stomach,no,yes
+Omeprazole,20 mg,capsule,Omeprazole,Stomach,no,yes
+Cetirizine,10 mg,tablet,Cetirizine,Allergy,no,yes
+Montelukast,10 mg,tablet,Montelukast,Allergy and asthma,no,yes
+Amoxicillin,500 mg,capsule,Amoxicillin,Antibiotic,no,yes
+Azithromycin,500 mg,tablet,Azithromycin,Antibiotic,no,yes
+Vitamin D3,60000 IU,capsule,Cholecalciferol,Vitamins,no,yes
+ORS,,sachet,Oral rehydration salts,Hydration,no,yes

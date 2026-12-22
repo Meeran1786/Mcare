@@ -245,6 +245,10 @@ const kn: Strings = {
   reportNotRecorded: 'ದಾಖಲಾಗಿಲ್ಲ',
   reportNoDoses: 'ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಇನ್ನೂ ಡೋಸ್ ಇಲ್ಲ.',
   months: '{n} ತಿಂಗಳು',
+  substituteLine: '{prescribed} ಬದಲಿಗೆ: {substitute}',
+  keepCold: 'ಈ ಔಷಧಿಗಳನ್ನು ಫ್ರಿಜ್\u200cನಲ್ಲಿ ಇಡಿ.',
+  deliveryCode: 'ಡೆಲಿವರಿ ಕೋಡ್: {code}',
+  deliveryCodeHint: 'ಔಷಧಿಗಳು ಸಿಕ್ಕಾಗ ಈ ಕೋಡ್ ಅನ್ನು ಡೆಲಿವರಿ ವ್ಯಕ್ತಿಗೆ ಹೇಳಿ.',
 };
 
 export default kn;
