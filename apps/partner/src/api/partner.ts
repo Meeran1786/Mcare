@@ -285,6 +285,9 @@ export const api = {
 
   logout: () => request('POST', '/auth/logout').catch(() => undefined),
 
+  /** Deletes the account, removes the shop and its files on the server (Google Play rule). */
+  deleteAccount: () => request('DELETE', '/account'),
+
   /** null when this vendor has not registered a pharmacy yet. */
   pharmacy: async (): Promise<{ pharmacy: PharmacyDetails; user: Partial<User> } | null> => {
     const head = await request<{ data: { exists: boolean } }>('GET', '/vendor/pharmacy');

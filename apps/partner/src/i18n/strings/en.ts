@@ -238,6 +238,9 @@ const en = {
   deliveredOk: 'Delivered.',
   tooManyCodes: 'Too many wrong codes. Please take a photo of the handover instead.',
   removeRow: 'Remove',
+  deleteAccount: 'Delete account',
+  deleteAccountQ: 'Delete your account?',
+  deleteAccountBody: 'Your pharmacy will be removed from Mcare+ and your documents and photos deleted for good. This cannot be undone.',
 };
 
 export type Strings = typeof en;

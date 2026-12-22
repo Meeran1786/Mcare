@@ -249,6 +249,9 @@ const bn: Strings = {
   keepCold: 'এই ওষুধগুলো ফ্রিজে রাখুন।',
   deliveryCode: 'ডেলিভারি কোড: {code}',
   deliveryCodeHint: 'ওষুধ পাওয়ার সময় এই কোডটি ডেলিভারি কর্মীকে বলুন।',
+  deleteAccount: 'অ্যাকাউন্ট মুছুন',
+  deleteAccountQ: 'আপনার অ্যাকাউন্ট মুছবেন?',
+  deleteAccountBody: 'আপনার রিমাইন্ডার, প্রেসক্রিপশন, ঠিকানা ও পরিবারের লিংক চিরতরে মুছে যাবে। এটি ফেরানো যাবে না।',
 };
 
 export default bn;

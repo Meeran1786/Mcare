@@ -24,6 +24,7 @@ class User extends Authenticatable
 
     protected $casts = [
         'local_reminders' => 'boolean',
+        'account_deleted_at' => 'datetime',
     ];
 
     protected $hidden = [

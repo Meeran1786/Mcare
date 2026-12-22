@@ -249,6 +249,9 @@ const pa: Strings = {
   keepCold: 'ਇਹ ਦਵਾਈਆਂ ਫ੍ਰਿਜ ਵਿੱਚ ਰੱਖੋ।',
   deliveryCode: 'ਡਿਲੀਵਰੀ ਕੋਡ: {code}',
   deliveryCodeHint: "ਦਵਾਈਆਂ ਮਿਲਣ 'ਤੇ ਇਹ ਕੋਡ ਡਿਲੀਵਰੀ ਵਾਲੇ ਨੂੰ ਦੱਸੋ।",
+  deleteAccount: 'ਖਾਤਾ ਮਿਟਾਓ',
+  deleteAccountQ: 'ਕੀ ਆਪਣਾ ਖਾਤਾ ਮਿਟਾਉਣਾ ਹੈ?',
+  deleteAccountBody: 'ਤੁਹਾਡੇ ਰਿਮਾਈਂਡਰ, ਪਰਚੀਆਂ, ਪਤੇ ਅਤੇ ਪਰਿਵਾਰ ਲਿੰਕ ਹਮੇਸ਼ਾ ਲਈ ਮਿਟ ਜਾਣਗੇ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।',
 };
 
 export default pa;

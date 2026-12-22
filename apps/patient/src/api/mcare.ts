@@ -227,6 +227,10 @@ export const api = {
 
   logout: () => request('POST', '/auth/logout').catch(() => undefined),
 
+  /** Deletes the account and its data on the server (Google Play account deletion rule). */
+  deleteAccount: () =>
+    request('DELETE', '/account').then(() => syncAlarms([], getLanguage(getAppLanguage()))),
+
   reminders: () =>
     request<{ data: Reminder[] }>('GET', '/reminders').then((r) => {
       syncAlarms(r.data, getLanguage(getAppLanguage()));
