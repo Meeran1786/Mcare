@@ -248,6 +248,9 @@ const en = {
   keepCold: 'Keep these medicines in the fridge.',
   deliveryCode: 'Delivery code: {code}',
   deliveryCodeHint: 'Tell this code to the delivery person when you get your medicines.',
+  deleteAccount: 'Delete account',
+  deleteAccountQ: 'Delete your account?',
+  deleteAccountBody: 'Your reminders, prescriptions, addresses and family links will be deleted for good. This cannot be undone.',
 };
 
 export type Strings = typeof en;

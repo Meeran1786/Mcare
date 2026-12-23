@@ -241,6 +241,9 @@ const ur: Strings = {
   deliveredOk: 'ڈلیور ہو گیا۔',
   tooManyCodes: 'بہت زیادہ غلط کوڈ۔ براہ کرم حوالے کرتے ہوئے تصویر لیں۔',
   removeRow: 'ہٹائیں',
+  deleteAccount: 'اکاؤنٹ حذف کریں',
+  deleteAccountQ: 'کیا اپنا اکاؤنٹ حذف کریں؟',
+  deleteAccountBody: 'آپ کی فارمیسی Mcare+ سے ہٹا دی جائے گی اور آپ کے دستاویزات اور تصاویر ہمیشہ کے لیے حذف ہو جائیں گی۔ اسے واپس نہیں کیا جا سکتا۔',
 };
 
 export default ur;

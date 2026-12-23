@@ -56,6 +56,10 @@ Route::middleware('auth:sanctum')->post('/auth/logout', [AuthController::class, 
 
 Route::middleware('auth:sanctum')->post('/save-fcm-token', [AuthController::class, 'saveFcmToken']);
 
+// In-app account deletion (Google Play policy). POST alias for clients that cannot send DELETE bodies.
+Route::middleware('auth:sanctum')->delete('/account', [\App\Http\Controllers\Api\AccountController::class, 'destroy']);
+Route::middleware('auth:sanctum')->post('/account/delete', [\App\Http\Controllers\Api\AccountController::class, 'destroy']);
+
 /*
 |--------------------------------------------------------------------------
 | PROFILE + VENDOR ROUTES (Authenticated)

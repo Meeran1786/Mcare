@@ -249,6 +249,9 @@ const ur: Strings = {
   keepCold: 'یہ دوائیں فریج میں رکھیں۔',
   deliveryCode: 'ڈلیوری کوڈ: {code}',
   deliveryCodeHint: 'دوائیں ملنے پر یہ کوڈ ڈلیوری والے کو بتائیں۔',
+  deleteAccount: 'اکاؤنٹ حذف کریں',
+  deleteAccountQ: 'کیا اپنا اکاؤنٹ حذف کریں؟',
+  deleteAccountBody: 'آپ کے ریمائنڈر، نسخے، پتے اور فیملی لنک ہمیشہ کے لیے حذف ہو جائیں گے۔ اسے واپس نہیں کیا جا سکتا۔',
 };
 
 export default ur;

@@ -282,7 +282,20 @@ Route::post('/social-links/{id}/delete', [SocialLinkController::class, 'destroy'
 
 });
 
-Route::view('/account-deletion', 'account-deletion')->name('account-deletion');
+/*
+|--------------------------------------------------------------------------
+| Account deletion (Google Play Data safety web link)
+|--------------------------------------------------------------------------
+*/
+
+use App\Http\Controllers\Web\AccountDeletionController;
+
+Route::get('/delete-account', [AccountDeletionController::class, 'index'])->name('delete-account');
+Route::get('/account-deletion', [AccountDeletionController::class, 'index'])->name('account-deletion');
+Route::post('/delete-account/send-otp', [AccountDeletionController::class, 'sendOtp'])->middleware('throttle:otp-send');
+Route::post('/delete-account/verify-otp', [AccountDeletionController::class, 'verifyOtp'])->middleware('throttle:otp-verify');
+Route::post('/delete-account/confirm', [AccountDeletionController::class, 'confirm'])->middleware('throttle:10,1');
+Route::post('/delete-account/cancel', [AccountDeletionController::class, 'cancel']);
 
 /*
 |--------------------------------------------------------------------------

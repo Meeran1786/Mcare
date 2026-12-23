@@ -249,6 +249,9 @@ const hi: Strings = {
   keepCold: 'ये दवाइयाँ फ्रिज में रखें।',
   deliveryCode: 'डिलीवरी कोड: {code}',
   deliveryCodeHint: 'दवाइयाँ मिलने पर यह कोड डिलीवरी वाले को बताएं।',
+  deleteAccount: 'खाता हटाएं',
+  deleteAccountQ: 'अपना खाता हटाएं?',
+  deleteAccountBody: 'आपके रिमाइंडर, पर्चे, पते और परिवार के लिंक हमेशा के लिए हट जाएंगे। इसे वापस नहीं किया जा सकता।',
 };
 
 export default hi;

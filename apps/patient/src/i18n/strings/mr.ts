@@ -249,6 +249,9 @@ const mr: Strings = {
   keepCold: 'ही औषधे फ्रिजमध्ये ठेवा.',
   deliveryCode: 'डिलिव्हरी कोड: {code}',
   deliveryCodeHint: 'औषधे मिळाल्यावर हा कोड डिलिव्हरी करणाऱ्याला सांगा.',
+  deleteAccount: 'खाते हटवा',
+  deleteAccountQ: 'तुमचे खाते हटवायचे?',
+  deleteAccountBody: 'तुमचे रिमाइंडर, प्रिस्क्रिप्शन, पत्ते आणि कुटुंबाचे लिंक कायमचे हटवले जातील. हे परत करता येणार नाही.',
 };
 
 export default mr;

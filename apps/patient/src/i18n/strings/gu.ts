@@ -249,6 +249,9 @@ const gu: Strings = {
   keepCold: 'આ દવાઓ ફ્રિજમાં રાખો.',
   deliveryCode: 'ડિલિવરી કોડ: {code}',
   deliveryCodeHint: 'દવાઓ મળે ત્યારે આ કોડ ડિલિવરી કરનારને કહો.',
+  deleteAccount: 'એકાઉન્ટ કાઢી નાખો',
+  deleteAccountQ: 'તમારું એકાઉન્ટ કાઢી નાખવું છે?',
+  deleteAccountBody: 'તમારા રિમાઇન્ડર, પ્રિસ્ક્રિપ્શન, સરનામાં અને પરિવારની લિંક કાયમ માટે કાઢી નાખવામાં આવશે. આ પાછું લઈ શકાશે નહીં.',
 };
 
 export default gu;

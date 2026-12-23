@@ -241,6 +241,9 @@ const hi: Strings = {
   deliveredOk: 'डिलीवर हो गया।',
   tooManyCodes: 'बहुत सारे गलत कोड। कृपया सौंपते हुए फोटो लें।',
   removeRow: 'हटाएं',
+  deleteAccount: 'खाता हटाएं',
+  deleteAccountQ: 'अपना खाता हटाएं?',
+  deleteAccountBody: 'आपकी फार्मेसी Mcare+ से हट जाएगी और आपके दस्तावेज़ व फोटो हमेशा के लिए हट जाएंगे। इसे वापस नहीं किया जा सकता।',
 };
 
 export default hi;

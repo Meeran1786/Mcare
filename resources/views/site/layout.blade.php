@@ -54,6 +54,7 @@
             <a href="/refund-policy">Refunds &amp; cancellation</a>
             <a href="/shipping-policy">Shipping &amp; delivery</a>
             <a href="/contact-us">Contact us</a>
+            <a href="/delete-account">Delete account</a>
         </div>
         <div>
             © {{ date('Y') }} {{ $biz['legal_name'] }}

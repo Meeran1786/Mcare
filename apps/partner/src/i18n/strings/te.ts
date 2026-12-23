@@ -241,6 +241,9 @@ const te: Strings = {
   deliveredOk: 'డెలివరీ అయింది.',
   tooManyCodes: 'చాలా తప్పు కోడ్‌లు. దయచేసి అందజేస్తున్న ఫోటో తీయండి.',
   removeRow: 'తీసివేయండి',
+  deleteAccount: 'ఖాతాను తొలగించండి',
+  deleteAccountQ: 'మీ ఖాతాను తొలగించాలా?',
+  deleteAccountBody: 'మీ ఫార్మసీ Mcare+ నుండి తీసివేయబడుతుంది, మీ పత్రాలు మరియు ఫోటోలు శాశ్వతంగా తొలగించబడతాయి. దీన్ని తిరిగి పొందలేరు.',
 };
 
 export default te;

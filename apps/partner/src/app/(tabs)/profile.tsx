@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { apiErrorText } from '@/api/client';
 import { api } from '@/api/partner';
@@ -20,6 +20,21 @@ export default function ProfileScreen() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   if (!pharmacy) return null;
+
+  function deleteAccount() {
+    Alert.alert(t('deleteAccountQ'), t('deleteAccountBody'), [
+      { text: t('cancel'), style: 'cancel' },
+      {
+        text: t('deleteAccount'),
+        style: 'destructive',
+        onPress: () =>
+          api
+            .deleteAccount()
+            .then(() => signOut())
+            .catch((e) => setError(apiErrorText(e, t('somethingWrong')))),
+      },
+    ]);
+  }
 
   async function uploadPhoto(uri: string) {
     setError('');
@@ -92,6 +107,7 @@ export default function ProfileScreen() {
       <BigButton label={t('language')} icon="translate" kind="secondary" onPress={() => router.push('/change-language')} />
       <BigButton label={t('help')} icon="lifebuoy" kind="secondary" onPress={() => router.push('/help')} />
       <BigButton label={t('logout')} icon="logout" kind="danger" onPress={signOut} />
+      <BigButton label={t('deleteAccount')} icon="account-remove" kind="secondary" onPress={deleteAccount} />
     </Screen>
   );
 }
